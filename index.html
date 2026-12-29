@@ -15,11 +15,11 @@
 <meta property="og:image" content="https://luxurybrowser.com/img/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Luxury Browser with a chat popped out of its page">
+<meta property="og:image:alt" content="Luxury Browser with a live score popped out of its page">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#221d4a">
+<meta name="theme-color" content="#0a6cbd">
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -30,41 +30,50 @@
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 <div class="hero"><div class="wrap">
-<header class="top"><a class="brand" href="./"><img src="img/logo.svg" alt="" width="40" height="40">Luxury Browser</a>
-<nav aria-label="Main"><a href="#pages">Features</a><a href="#safe">Safe Tab</a><!-- nav-screenshots:start --><a href="#screenshots">Screenshots</a><!-- nav-screenshots:end --><a href="#questions">Questions</a><a class="keep" href="#download">Download</a></nav></header>
-<div class="hero-in">
-<div><h1>The browser that keeps the part you need</h1>
-<p class="lead">Luxury Browser is a free browser for Windows. Lift a chat, a video or a post out of its page and keep it on top while you do something else.</p>
+<header class="top"><a class="brand" href="./"><img src="img/logo.png" alt="" width="54" height="38">Luxury Browser</a>
+<nav aria-label="Main"><a href="#pages">Features</a><a href="#safe">Safe Tab</a><!-- nav-screenshots:start --><a href="#screenshots">Screenshots</a><!-- nav-screenshots:end --><a href="#archery">Archery</a><a href="#questions">Questions</a><a class="keep" href="#download">Download</a></nav></header>
+<div class="say"><h1>Leave the page. Keep the score.</h1>
+<div><p class="lead">Luxury Browser is a free Windows browser. Lift a score, a chat or a video out of its page, and it stays on top while you get on with something else.</p>
 <a class="btn" href="https://github.com/najamsialvi/luxury-browser-releases/releases/latest/download/Luxury-Browser-setup.exe">Download for Windows</a>
-<p class="needs">For 64-bit Windows 10 and 11. About 7 MB.</p></div>
-<div><div class="frame g"><div class="frame v"><div class="frame t"><div class="demo">
-<div class="bar" aria-hidden="true"><b></b><span>harbour.example</span></div>
-<div class="stage"><div class="page">
-<div class="slot" data-name="Live camera"><article class="bit" data-name="Live camera"><header>Live camera <button type="button" aria-label="Pop out: Live camera">Pop out</button></header><svg viewBox="0 0 320 132" role="img" aria-label="A sailing boat on the water"><path fill="#8a78f8" d="M0 0h320v132H0z"/><circle cx="246" cy="42" r="19" fill="#e6c98f"/><path fill="#5b45e8" d="M0 84h320v48H0z"/><path fill="#fff" d="M146 26v48h-34zM152 36l28 38h-28z"/><path fill="#221d4a" d="M100 79h92l-14 16h-64z"/><path d="M20 108h60M210 112h84M120 120h50" stroke="#a594ff" stroke-width="3" stroke-linecap="round"/></svg></article></div>
-<div class="slot" data-name="Crew chat"></div>
-<div class="slot" data-name="Tide today"><article class="bit" data-name="Tide today"><header>Tide today <button type="button" aria-label="Pop out: Tide today">Pop out</button></header><svg viewBox="0 0 320 76" role="img" aria-label="A curve that rises and falls twice"><path d="M0 50C40 0 70 0 105 38s70 38 105 0 70-30 110 10v28H0z" fill="#bfe9e4"/><path d="M0 50C40 0 70 0 105 38s70 38 105 0 70-30 110 10" fill="none" stroke="#1c9c9a" stroke-width="4"/></svg></article></div>
-</div><div class="stack"><p hidden>Nothing is popped out. Choose a part of the page.</p><article class="bit" data-name="Crew chat"><header>Crew chat <button type="button" aria-label="Put back: Crew chat">Put back</button></header><div class="say"><span>Boat leaves at ten.</span><span class="me">On my way</span></div></article></div></div>
+<p class="needs">For 64-bit Windows 10 and 11. About 7 MB.</p></div></div>
+</div>
+<div class="show">
+<svg class="orbit" viewBox="0 0 1760 760" aria-hidden="true"><defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6db8e8"/><stop offset=".55" stop-color="#0a7ac6"/><stop offset="1" stop-color="#114f9c"/></linearGradient></defs>
+<g transform="rotate(14 880 380)"><path fill="url(#o)" fill-rule="evenodd" d="M30 380a850 250 0 1 0 1700 0a850 250 0 1 0-1700 0zM92 350a790 190 0 1 0 1580 0a790 190 0 1 0-1580 0z"/>
+<g class="sat" style="offset-path:path('M60 372a820 222 0 1 0 1640 0a820 222 0 1 0-1640 0')"><circle r="25" fill="#fff" stroke="#0a6cbd" stroke-width="7"/></g>
+<g class="sat" style="offset-path:path('M60 372a820 222 0 1 0 1640 0a820 222 0 1 0-1640 0');animation-delay:-11s"><circle r="15" fill="#25282d"/></g>
+<g class="sat" style="offset-path:path('M60 372a820 222 0 1 0 1640 0a820 222 0 1 0-1640 0');animation-delay:-19s"><circle r="19" fill="#f0b64c"/></g></g></svg>
+<div class="wrap"><div class="demo" role="img" aria-label="Example: a live score is popped out of its page. The person moves to another tab to write a report, and the score stays on top and keeps updating.">
+<div class="win" aria-hidden="true"><div class="app" data-tab="0">
+<div class="tabs"><div class="tab"><i></i>Live match</div><div class="tab"><i></i>Monthly report</div></div>
+<div class="addr">&#8592;&ensp;&#8594;&ensp;&#8635;<span>example.com</span></div>
+<div class="view v0"><div class="ground"><svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice"><path fill="#3fa565" d="M0 0h320v240H0z"/><path fill="#48b06f" d="M0 0h40v240H0zM80 0h40v240H80zM160 0h40v240h-40zM240 0h40v240h-40z"/><ellipse cx="160" cy="120" rx="146" ry="106" fill="none" stroke="#fff" stroke-width="2.5"/><ellipse cx="160" cy="120" rx="74" ry="58" fill="none" stroke="#fff" stroke-dasharray="5 6" opacity=".7"/><path fill="#e2cf9c" d="M150 88h20v64h-20z"/><path stroke="#25282d" stroke-width="2" d="M154 94h12M154 146h12"/><g fill="#fff"><circle cx="160" cy="80" r="4"/><circle cx="92" cy="70" r="4"/><circle cx="230" cy="64" r="4"/><circle cx="250" cy="150" r="4"/><circle cx="82" cy="160" r="4"/><circle cx="190" cy="196" r="4"/><circle cx="126" cy="112" r="4"/></g><circle class="ball" r="5" fill="#d8322a" style="transform:translate(160px,120px)"/></svg></div>
+<div><div class="score">Harbour XI<b>142/3</b><small>17.2 overs</small><div class="balls"></div></div><div class="lines"><span>Short, and pulled away square.</span><span>Pushed to long on for one.</span><span>Beaten outside off stump.</span></div></div></div>
+<div class="view v1"><h4>December report</h4><p>Sales rose again this month, mostly from repeat orders. The new delivery route saved two days a week, so the plan for January is to add a second one.</p><div class="bars"><i style="height:38%"></i><i style="height:52%"></i><i style="height:47%"></i><i style="height:70%"></i><i style="height:94%"></i></div></div>
+</div>
+<div class="menu"><div>Back</div><div>Reload</div><div>Load a Site in an Area&#8230;</div><div class="hot-item">Pop Out an Element&#8230;</div><div>Zoom an Area&#8230;</div><div>Hide Element&#8230;</div></div>
+<div class="float"><header><span>Pop-outs</span><span>On top: on</span></header><div class="score">Harbour XI<b>142/3</b><small>17.2 overs</small><div class="balls"></div></div></div>
+<svg class="cur" viewBox="0 0 24 28" style="transform:translate(30em,30em)"><path d="M3 2v19l5-5 4 9 4-2-4-8h7z" fill="#25282d" stroke="#fff" stroke-width="1.6"/></svg>
 </div></div></div></div>
-<p class="try">Try it: pop out another part of this example page.</p></div>
-</div></div></div>
+<div class="cap"><button class="quiet" id="demo-pause" type="button" hidden>Pause</button></div>
+</div>
 
 <main id="main">
 <section class="sec" id="pages"><div class="wrap areas">
-<svg viewBox="0 0 640 430" role="img" aria-label="Drawing of one tab that shows a map, a calendar and a news page at the same time">
-<rect width="640" height="430" rx="16" fill="#221d4a"/><rect x="14" y="44" width="612" height="372" rx="8" fill="#fff"/>
-<rect x="14" y="12" width="150" height="32" rx="8" fill="#fff"/><circle cx="32" cy="27" r="6" fill="#ff7a5c"/><path d="M46 27h84" stroke="#9b93c9" stroke-width="6" stroke-linecap="round"/>
-<path d="M22 52h340v356H22z" fill="#dff3f0"/><path d="M22 300C120 250 160 330 250 270S340 200 362 210V408H22z" fill="#a9ded7"/><path d="M60 52c20 120 120 120 130 210s60 90 70 146" fill="none" stroke="#fff" stroke-width="13"/><path d="M22 150c110 30 210-30 340 10" fill="none" stroke="#fff" stroke-width="9"/><path d="M214 176c-15 0-26 11-26 26 0 19 26 42 26 42s26-23 26-42c0-15-11-26-26-26z" fill="#ff7a5c"/><circle cx="214" cy="202" r="9" fill="#fff"/>
-<path d="M372 52h246v170H372z" fill="#f4f2fd"/><path d="M390 76h90" stroke="#5b45e8" stroke-width="11" stroke-linecap="round"/><g fill="#fff"><path d="M390 98h44v30h-44zM442 98h44v30h-44zM494 98h44v30h-44zM546 98h44v30h-44zM390 136h44v30h-44zM494 136h44v30h-44zM546 136h44v30h-44zM390 174h44v30h-44zM442 174h44v30h-44zM546 174h44v30h-44z"/></g><path d="M442 136h44v30h-44z" fill="#5b45e8"/><path d="M494 174h44v30h-44z" fill="#e6c98f"/>
-<path d="M372 232h246v176H372z" fill="#fdf8ee"/><path d="M390 256h170" stroke="#221d4a" stroke-width="13" stroke-linecap="round"/><path d="M390 284h92v66h-92z" fill="#e6c98f"/><path d="M498 290h92M498 308h92M498 326h70M498 344h84M390 370h200M390 388h150" stroke="#c9b98f" stroke-width="7" stroke-linecap="round"/></svg>
-<div><h2>Several websites in one tab</h2>
-<dl><dt>Load a site in an area</dt><dd>Draw a box on any page and open another website inside it. Press <kbd>Alt</kbd> <kbd>E</kbd> to start.</dd>
-<dt>Save the combination</dt><dd>Keep the pages, their places and where you had scrolled to, and open them all again from the bookmarks bar.</dd>
-<dt>Stack your pop-outs</dt><dd>Parts from different websites sit one below the other in a small window that stays on top.</dd></dl></div>
+<div><h2>Open a website inside another one</h2>
+<dl><dt>Load a site in an area</dt><dd>Press <kbd>Alt</kbd> <kbd>E</kbd>, draw a box on any page and type an address. That site opens in the box.</dd>
+<dt>Save the combination</dt><dd>The pages, their places and where you had scrolled to are kept in your bookmarks bar, ready to open together.</dd>
+<dt>Stack your pop-outs</dt><dd>Parts from different websites sit one below the other in one small window that stays on top.</dd></dl></div>
+<svg viewBox="0 0 640 430" role="img" aria-label="Drawing of one tab with a map, and a calendar and a news page opened in two boxes on top of it">
+<rect x=".5" y=".5" width="639" height="429" rx="14" fill="#dfe6ec" stroke="#b9c2ca"/><path d="M14 44V20q0-8 8-8h134q8 0 8 8v24z" fill="#fff"/><circle cx="34" cy="28" r="6" fill="#e0533d"/><path d="M50 28h84" stroke="#a9b4be" stroke-width="6" stroke-linecap="round"/>
+<path d="M1 44h638v372q0 13-13 13H14q-13 0-13-13z" fill="#dcefe0"/><path d="M1 300C120 240 170 340 270 280S400 190 639 230V416q0 13-13 13H14q-13 0-13-13z" fill="#a8d8b4"/><path d="M60 44c20 130 130 130 140 230s60 100 70 155M1 150c130 40 260-50 638 20M430 44c-30 120 30 260 90 385" fill="none" stroke="#fff" stroke-width="13"/><path d="M1 372C90 350 140 400 260 429" fill="none" stroke="#69b4e5" stroke-width="22"/><path d="M196 176c-15 0-26 11-26 26 0 19 26 42 26 42s26-23 26-42c0-15-11-26-26-26z" fill="#e0533d"/><circle cx="196" cy="202" r="9" fill="#fff"/>
+<g class="box"><rect x="352" y="66" width="306" height="168" rx="6" fill="#fff" stroke="#0a6cbd" stroke-width="3"/><path d="M352 72q0-6 6-6h294q6 0 6 6v18H352z" fill="#0a6cbd"/><path d="M372 114h90" stroke="#25282d" stroke-width="10" stroke-linecap="round"/><g fill="#e8f3fb"><path d="M370 134h50v24h-50zM428 134h50v24h-50zM486 134h50v24h-50zM544 134h50v24h-50zM370 166h50v24h-50zM486 166h50v24h-50zM544 166h50v24h-50zM370 198h50v24h-50zM428 198h50v24h-50zM544 198h50v24h-50z"/></g><path d="M428 166h50v24h-50z" fill="#0a6cbd"/><path d="M486 198h50v24h-50z" fill="#f0b64c"/></g>
+<g class="box b2"><rect x="322" y="252" width="306" height="196" rx="6" fill="#fff" stroke="#0a6cbd" stroke-width="3"/><path d="M322 258q0-6 6-6h294q6 0 6 6v18H322z" fill="#0a6cbd"/><path d="M342 302h210" stroke="#25282d" stroke-width="13" stroke-linecap="round"/><path d="M340 326h112v76H340z" fill="#69b4e5"/><path d="M340 402l38-44 26 26 18-16 30 34z" fill="#114f9c"/><path d="M470 332h134M470 352h134M470 372h104M470 392h122M342 424h250" stroke="#b9c2ca" stroke-width="7" stroke-linecap="round"/></g></svg>
 </div></section>
 
-<section class="sec tint" id="safe"><div class="wrap">
-<h2>Open a doubtful link in a Safe Tab</h2>
-<p class="intro">Someone sent you a link and you are not sure about it. A Safe Tab lets you look at the page while your accounts stay out of its reach.</p>
+<section class="sec safe on-dark" id="safe"><div class="wrap">
+<h2>Not sure about a link? Open it in a Safe Tab</h2>
+<p class="intro">You can look at the page while your accounts stay out of its reach. When you close it, nothing of it is kept.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Normal tab and Safe Tab compared"><table>
 <thead><tr><td></td><th scope="col">Normal tab</th><th scope="col">Safe Tab</th></tr></thead>
 <tbody>
@@ -80,8 +89,9 @@
 </div></section>
 
 <!-- screenshots:start -->
-<section class="sec" id="screenshots"><div class="wrap">
-<h2>Screenshots</h2>
+<section class="sec" id="screenshots"><div class="wrap shots-head">
+<h2>See it for yourself</h2>
+<div class="step"><button type="button" data-by="-1" aria-label="Scroll back">&#8249;</button><button type="button" data-by="1" aria-label="Scroll on">&#8250;</button></div></div>
 <div class="shots">
 <figure><a href="screenshots/pop-out-an-element.png"><img src="screenshots/pop-out-an-element.png" width="1906" height="967" loading="lazy" decoding="async" alt="Luxury Browser: Pop Out an Element"></a><figcaption>Pop Out an Element</figcaption></figure>
 <figure><a href="screenshots/load-inner-sites-and-save-the-combination.png"><img src="screenshots/load-inner-sites-and-save-the-combination.png" width="1906" height="948" loading="lazy" decoding="async" alt="Luxury Browser: Load Inner Sites and Save the Combination"></a><figcaption>Load Inner Sites and Save the Combination</figcaption></figure>
@@ -95,16 +105,22 @@
 <figure><a href="screenshots/hide-tabs-for-screenshots.png"><img src="screenshots/hide-tabs-for-screenshots.png" width="1906" height="934" loading="lazy" decoding="async" alt="Luxury Browser: Hide Tabs for Screenshots"></a><figcaption>Hide Tabs for Screenshots</figcaption></figure>
 <figure><a href="screenshots/pdf-editor.png"><img src="screenshots/pdf-editor.png" width="1906" height="950" loading="lazy" decoding="async" alt="Luxury Browser: PDF Editor"></a><figcaption>PDF Editor</figcaption></figure>
 <figure><a href="screenshots/play-archery-when-the-internet-is-down.png"><img src="screenshots/play-archery-when-the-internet-is-down.png" width="1906" height="950" loading="lazy" decoding="async" alt="Luxury Browser: Play Archery When the Internet is Down"></a><figcaption>Play Archery When the Internet is Down</figcaption></figure>
-</div>
 </div></section>
 <!-- screenshots:end -->
 
-<section class="sec more" id="more"><div class="wrap">
-<h2>Also in the browser</h2>
-<dl><div><dt>Tab wheel</dt><dd>Hold your open tabs in a wheel and turn to the one you want. <kbd>Alt</kbd> <kbd>Q</kbd></dd></div><div><dt>Zoom one area</dt><dd>Draw a box around small print and see only that part larger. <kbd>Alt</kbd> <kbd>M</kbd></dd></div><div><dt>Tab cycling</dt><dd>Let the browser move through your tabs on a timer, for dashboards and news. It can refresh each page before its turn.</dd></div><div><dt>PDF editor</dt><dd>Add text, highlights, shapes and images, or rotate and delete pages. The file stays on your computer.</dd></div><div><dt>Password manager</dt><dd>Logins are encrypted and locked with a master password. It can suggest strong ones when you sign up.</dd></div><div><dt>Tracker blocking</dt><dd>On from the start, with a stricter level when you want it.</dd></div><div><dt>Fake address warnings</dt><dd>A warning before you open an address that imitates a well-known site or one of your bookmarks.</dd></div><div><dt>Risky download warnings</dt><dd>For example, a program that pretends to be a PDF.</dd></div><div><dt>Your own add-ons</dt><dd>Hide a banner or change a font with a few lines of CSS or JavaScript, on the sites you choose.</dd></div><div><dt>Move to another PC</dt><dd>Pack bookmarks, settings and passwords into one encrypted file and restore it on the other computer.</dd></div><div><dt>Private windows</dt><dd>Open one with <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>N</kbd>. Pages you visit in it are not added to your history.</dd></div><div><dt>An archery game</dt><dd>For when the internet is down.</dd></div></dl>
+<section class="sec more" id="more"><div class="wrap wheel-in">
+<div><h2>Give it a turn</h2>
+<p class="intro">Your open tabs can sit in a wheel like this one. Here are the rest of the features.<span class='turn'> Drag the wheel, or click one.</span></p></div>
+<div><dl><div><dt>Tab wheel</dt><dd>Hold your open tabs in a wheel and turn to the one you want. <kbd>Alt</kbd> <kbd>Q</kbd></dd></div><div><dt>Zoom one area</dt><dd>Draw a box around small print and see only that part larger. <kbd>Alt</kbd> <kbd>M</kbd></dd></div><div><dt>Tab cycling</dt><dd>Let the browser move through your tabs on a timer, for dashboards and news. It can refresh each page before its turn.</dd></div><div><dt>PDF editor</dt><dd>Add text, highlights, shapes and images, or rotate and delete pages. The file stays on your computer.</dd></div><div><dt>Password manager</dt><dd>Logins are encrypted and locked with a master password. It can suggest strong ones when you sign up.</dd></div><div><dt>Tracker blocking</dt><dd>On from the start, with a stricter level when you want it.</dd></div><div><dt>Fake address warnings</dt><dd>A warning before you open an address that imitates a well-known site or one of your bookmarks.</dd></div><div><dt>Risky download warnings</dt><dd>For example, a program that pretends to be a PDF.</dd></div><div><dt>Your own add-ons</dt><dd>Hide a banner or change a font with a few lines of CSS or JavaScript, on the sites you choose.</dd></div><div><dt>Move to another PC</dt><dd>Pack bookmarks, settings and passwords into one encrypted file and restore it on the other computer.</dd></div><div><dt>Private windows</dt><dd>Open one with <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>N</kbd>. Pages you visit in it are not added to your history.</dd></div><div><dt>Mini strip</dt><dd>Small previews of your tabs along the bottom edge. Rest the pointer there to open it.</dd></div></dl></div>
 </div></section>
 
-<section class="sec get" id="download"><div class="wrap">
+<section class="sec play" id="archery"><div class="wrap">
+<div><h2>The internet is down? Play archery</h2>
+<p class="intro">The game is built into the browser. Turn the wheel clockwise to wind the bow, let go to shoot, and mind the wind.</p></div></div>
+<div class="range"><a class="btn" id="play-archery" href="archery/">Play it here</a></div>
+</section>
+
+<section class="sec get on-dark" id="download"><div class="wrap">
 <div><h2>Install Luxury Browser</h2>
 <a class="btn" href="https://github.com/najamsialvi/luxury-browser-releases/releases/latest/download/Luxury-Browser-setup.exe">Download for Windows</a>
 <p class="needs">Free. For 64-bit Windows 10 and 11.</p></div>
@@ -115,16 +131,16 @@
 </ol>
 </div></section>
 
-<section class="sec" id="questions"><div class="wrap">
+<section class="sec" id="questions"><div class="wrap ask">
 <h2>Questions</h2>
 <div class="qa"><details><summary>Is Luxury Browser free?</summary><p>Yes. There is nothing to buy, no account to create and no advertising in the browser. If you find it useful you can support it with a donation, which is completely optional.</p></details><details><summary>Which computers does it run on?</summary><p>PCs with 64-bit Windows 10 or Windows 11. There is no version for Mac, Linux, Android or iPhone at the moment.</p></details><details><summary>Will my websites work in it?</summary><p>Luxury Browser shows pages with Microsoft WebView2, which uses the same Chromium engine as Microsoft Edge. Most websites that work in Edge or Chrome should work the same way.</p></details><details><summary>Why does Windows show a warning when I install it?</summary><p>The installer does not have a paid code-signing certificate yet, so Windows does not recognise the publisher. Download it only from this website. In the blue window, click More info and then Run anyway.</p></details><details><summary>Can I use Chrome or Firefox extensions?</summary><p>Not at the moment. You can write or paste your own small add-ons, made of JavaScript and CSS, and choose which sites they run on.</p></details><details><summary>How do updates work?</summary><p>The browser looks for a new version shortly after it starts and every six hours. When there is one, an Update button appears next to the address bar. Nothing is installed until you click it.</p></details><details><summary>Is a Safe Tab a replacement for antivirus?</summary><p>No. It keeps a page you do not trust away from your accounts and files as far as a browser can, but no browser can promise complete safety. Keep your antivirus switched on.</p></details><details><summary>How do I uninstall it?</summary><p>Open Windows Settings, choose Apps, find Luxury Browser in the list and click Uninstall.</p></details></div>
 </div></section>
 
-<section class="sec tint" id="contact"><div class="wrap end">
-<div><h2>Support the browser</h2>
-<p>Luxury Browser is made by one developer, Shahab Ghauri. It is free and carries no ads. If it is useful to you, a donation helps to keep it going.</p>
-<a class="plain" href="https://www.paypal.com/paypalme/najamsialvi" rel="noopener">Donate with PayPal</a></div>
-<div><h2>Write to the developer</h2>
+<section class="sec mist" id="contact"><div class="wrap end">
+<div><h2>One person makes this</h2>
+<p>Hello, I am Shahab. I build Luxury Browser on my own. It is free, and it carries no ads. If it is useful to you, a donation helps me keep going.</p>
+<a class="btn" href="https://www.paypal.com/paypalme/najamsialvi" rel="noopener">Donate with PayPal</a></div>
+<div><h2>Write to me</h2>
 <p>Found a problem? In the browser, choose Help, then Report a Bug. For anything else, write here.</p>
 <form id="write" action="https://api.web3forms.com/submit" method="POST">
 <input type="hidden" name="access_key" value="ca1a5436-507e-43d6-83c1-cd53019226e9">
@@ -138,9 +154,10 @@
 </form></div>
 </div></section>
 </main>
-<footer class="foot"><div class="wrap">
-<a class="brand" href="./"><img src="img/logo.svg" alt="" width="40" height="40">Luxury Browser</a>
+<footer class="foot on-dark"><div class="wrap">
+<a class="brand" href="./"><img src="img/logo.png" alt="" width="54" height="38">Luxury Browser</a>
 <a href="https://github.com/najamsialvi/luxury-browser-releases/releases/latest/download/Luxury-Browser-setup.exe">Download</a>
+<a href="archery/">Archery</a>
 <a href="privacy/">Privacy</a>
 <a href="#contact">Contact</a>
 <a href="https://www.paypal.com/paypalme/najamsialvi" rel="noopener">Donate</a>

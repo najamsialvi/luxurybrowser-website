@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Archery game | Luxury Browser</title><meta name="description" content="Play the archery game from Luxury Browser: wind the bow, watch the wind and hit the target. Free, in your browser, no sign-up."><link rel="canonical" href="https://luxurybrowser.com/archery/"><link rel="icon" href="../favicon.ico"><meta property="og:title" content="Archery game | Luxury Browser"><meta property="og:description" content="Play the archery game from Luxury Browser: wind the bow, watch the wind and hit the target. Free, in your browser, no sign-up."><meta property="og:url" content="https://luxurybrowser.com/archery/"><meta property="og:image" content="https://luxurybrowser.com/img/share.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#fff4dd;--soft:#e2daff;--glow:#2a2360;--q:rgba(27,23,64,.5);--qh:rgba(27,23,64,.8);--veil:rgba(27,23,64,.22);--back:#3a3185}
+:root[data-theme=light]{--ink:#221d4a;--soft:#3f3870;--glow:#fff;--q:rgba(255,255,255,.72);--qh:#fff;--veil:rgba(255,255,255,.25);--back:#9fd8f7}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font:15px 'Segoe UI',system-ui,sans-serif;background:var(--back);color:var(--ink);overflow:hidden;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#net{color:#fbf0d9;position:fixed;top:0;left:0;right:0;display:none;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#0b091b;padding:8px 16px;font-size:14px;z-index:3}#net b{font-weight:600}
+#hud{position:fixed;left:20px;top:18px;display:flex;gap:26px;pointer-events:none}#hud div{line-height:1.15}#hud small{display:block;font-size:12px;color:var(--soft)}#hud span{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+#tools{z-index:3;position:fixed;right:16px;bottom:14px;display:flex;gap:8px}
+button{font:inherit;color:#1b1740;background:#f3dfb2;border:0;border-radius:10px;padding:9px 18px;cursor:pointer;font-weight:600}button:hover{background:#fff1cd}button:focus-visible,input:focus-visible{outline:3px solid #5fe3d0;outline-offset:2px}
+button.q{background:var(--q);color:var(--ink);font-weight:400;padding:7px 13px}button.q:hover{background:var(--qh)}
+#say{position:fixed;left:50%;top:21%;transform:translateX(-50%);font-size:30px;font-weight:700;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s;text-shadow:0 1px 10px var(--glow),0 0 3px var(--glow);white-space:nowrap}#say small{display:block;font-size:15px;font-weight:400}
+#panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--veil);padding:16px 16px 62px;z-index:2;overflow:auto}
+.box{background:#fbf6ea;color:#221d4a;border-radius:18px;padding:26px 30px;width:100%;max-width:470px;margin:auto;box-shadow:0 12px 44px rgba(27,23,64,.35)}h1{font-size:28px;margin:0 0 6px}.box p{margin:0 0 16px;line-height:1.5;color:#4a4470}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}.row button{background:#ece3cd;min-width:52px;padding:9px 12px}.row button[aria-pressed=true]{background:#5b45e8;color:#fff}
+.row input{width:76px;font:inherit;padding:8px 10px;border:2px solid #d8cba8;border-radius:10px;background:#fff;color:#221d4a}
+#go{background:#5b45e8;color:#fff;font-size:17px;padding:12px 28px}#go:hover{background:#4a36cf}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px;font-variant-numeric:tabular-nums}th{text-align:left;font-weight:600;color:#4a4470;padding:5px 0;border-bottom:1px solid #ddd0b0}td{padding:6px 0;border-bottom:1px solid #eee4cb}td+td,th+th{text-align:right}
+#big{font-size:54px;font-weight:700;line-height:1;margin:4px 0}#big small{font-size:19px;color:#4a4470;font-weight:400}#rec{color:#b5341c;font-weight:700;min-height:22px;margin-bottom:12px}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Archery range. Hold the right arrow key to wind the dial, press Space to shoot."></canvas>
+<div id="hud"><div><small>Score</small><span id="score">0</span></div><div><small>Arrow</small><span id="arrow">1/9</span></div><div><small>Distance</small><span id="dist">40 m</span></div><div><small>Record</small><span id="best">-</span></div></div>
+<div id="say" role="status"></div>
+<div id="net"><span id="nettext"></span><button id="retry">Try again</button></div>
+<div id="tools"><button class="q" id="look">Theme: dark</button><button class="q" id="snd">Sound: on</button><button class="q" id="quit">New game</button></div>
+<div id="panel"><div class="box" id="box"></div></div>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),TAU=Math.PI*2,q=new URLSearchParams(location.search);
+const send=async(cmd,a={})=>{try{if(a.filename!=='archery.json')return null;if(cmd==='write_data_file')localStorage.setItem('archery',JSON.stringify(a.data));else return JSON.parse(localStorage.getItem('archery')||'null');}catch(e){}return null;};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── offline strip: shown when a page could not be opened because there is no internet ──
+let want=null;try{want=new URL(q.get('u'));if(!/^https?:$/.test(want.protocol))want=null;}catch(e){}
+function net(){
+  const on=navigator.onLine;if(!want&&on){$('net').style.display='none';$('hud').style.top='18px';return;}
+  $('net').style.display='flex';
+  $('nettext').textContent=on?'You are back online.'+(want?' '+want.hostname+' is waiting.':''):'There is no internet connection. Play while you wait.';
+  $('retry').textContent=on?'Open the page':'Try again';$('retry').style.display=want?'':'none';$('hud').style.top=$('net').offsetHeight+12+'px';
+}
+addEventListener('resize',net);
+$('retry').onclick=()=>{if(want)location.replace(want.href);};addEventListener('online',net);addEventListener('offline',net);
+
+// ── colours ── the browser's own theme, until you choose one here
+const LOOKS={
+  dark:{sky:['#30297a','#6f5bd0','#ffa883'],sun:'#ffe9bd',hill1:'#8a6bcb',hill2:'#5a4aa6',land:'#2d5c68',edge:'#4a9294',mark:'rgba(255,244,221,.85)',dots:'rgba(255,244,221,.9)',arrow:'#fff4dd',legs:'#1b1740',ink:'#fff4dd',ring:'rgba(20,16,48,.5)',soft:'rgba(255,255,255,.55)',last:'#fff',wind:'#7af0df',low:'#5fe3d0',string:'#fff4dd',bow:'#ecca86'},
+  light:{sky:['#7cc6f2','#bfe6fa','#fff2d3'],sun:'#ffd257',hill1:'#b4dcc0',hill2:'#86c79c',land:'#9ad083',edge:'#74b45f',mark:'rgba(34,29,74,.8)',dots:'rgba(34,29,74,.65)',arrow:'#6a4517',legs:'#221d4a',ink:'#221d4a',ring:'rgba(34,29,74,.22)',soft:'rgba(34,29,74,.45)',last:'#221d4a',wind:'#0c7f77',low:'#0fa093',string:'#4a4470',bow:'#a8742a'}};
+let C=LOOKS.dark,mine='light';
+function look(){const n=store.theme||mine;C=LOOKS[n];document.documentElement.dataset.theme=n;$('look').textContent='Theme: '+n;}
+
+// ── the range: metres, seconds ──
+const G=9.8,ANG=40*Math.PI/180,VMIN=7,VMAX=30,TURNS=3,MAXA=TURNS*TAU,R=2.2,Y0=1.5;
+const RINGS=[[1,'#fbf0d9',2],[.8,'#2b2558',4],[.6,'#3aa7c9',6],[.4,'#e8503a',8],[.2,'#ffc94a',10]];
+let st='menu',N=9,shots=[],end=null,wind=0,ang=0,held=null,arrow=null,old=[],trail=[],t=0,cam=0,camTo=0,spin=0,shake=0,tick=0,wait=0,store={best:{},last:[],n:9,mute:false,games:0};
+const rnd=(a,b)=>a+Math.random()*(b-a),total=()=>shots.reduce((s,a)=>s+a.pts,0);
+const speed=p=>VMIN+(VMAX-VMIN)*p;
+function heightAt(p,d,w){const v=speed(p);let px=0,py=Y0,vx=v*Math.cos(ANG),vy=v*Math.sin(ANG);for(let i=0;i<4000;i++){const h=1/120;vx+=w*h;vy-=G*h;px+=vx*h;py+=vy*h;if(px>=d)return py;if(py<-3)break;}return -99;}
+function solve(d,y,w){let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;heightAt(m,d,w)<y?a=m:b=m;}return a;}
+let left3=3;
+function newEnd(){                                   // up to three arrows at each target, then it moves; later targets float and sway
+  const n=end?Math.max(1,Math.floor(shots.length/3)):0;left3=3;let d,y,w,p,k=0;
+  do{d=Math.round(n===0?rnd(28,36):rnd(24,Math.min(70,42+n*7)));y=n<1?2.6:rnd(2.6,Math.min(9,3+n*1.3));w=n===0?0:rnd(-1,1)*Math.min(2.2,.8+n*.3);p=solve(d,y,w);k++;}while((p<.12||p>.93||(end&&Math.abs(end.d-d)<7))&&k<200);
+  end={d,y,sway:n>=3?Math.min(1.8,.5+(n-3)*.3):0,rate:rnd(.7,1.1),air:y>3.4};wind=w;old=[];trail=[];camTo=d;if(n===0)cam=d;
+  $('dist').textContent=d+' m';
+}
+const ty=()=>end.y+(end.sway?Math.sin(t*end.rate)*end.sway:0);
+
+// ── sound, made here so that it needs no files ──
+let ac=null;
+function snd(f,len,type='sine',vol=.12,to){if(store.mute)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+len);g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.0001,n+len);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+len);}catch(e){}}
+
+// ── winding and shooting ──
+function wind_(a){a=Math.max(0,Math.min(MAXA,a));const c=Math.floor(a/(TAU/24));if(c!==tick){tick=c;snd(900+a/MAXA*700,.03,'square',.025);}ang=a;}
+const ready=()=>st==='aim'&&!arrow;
+function shoot(){
+  if(!ready())return;const p=ang/MAXA;if(p<.03){ang=0;return;}
+  const v=speed(p);arrow={x:0,y:Y0,vx:v*Math.cos(ANG),vy:v*Math.sin(ANG),p};trail=[];trail.p=p;spin=ang;ang=0;tick=0;snd(320,.18,'triangle',.2,90);
+}
+function land(pts,note,hit){
+  const a=arrow;shots.push({p:a.p,pts,off:hit?a.y-ty():null,side:rnd(-.45,.45)});old.push({x:a.x,y:a.y,r:Math.atan2(a.vy,a.vx),on:hit,dy:hit?a.y-ty():0,p:a.p});arrow=null;left3=pts===10?0:left3-1;            // after a bullseye the same shot would be a sure hit, so the target moves at once
+  $('score').textContent=total();say(pts===10?'Bullseye! 10':pts?'+'+pts:'Miss',pts===10&&shots.length<N?'the target moves':note);
+  if(pts){snd(150,.16,'sine',.35,60);if(pts===10){snd(660,.25,'sine',.12);setTimeout(()=>snd(990,.4,'sine',.12),110);}if(!calm)shake=pts===10?7:3;}else snd(90,.14,'sine',.2,50);
+  wait=1.25;st='pause';
+}
+let sayT=0;function say(a,b){$('say').textContent=a;if(b){const s=document.createElement('small');s.textContent=b;$('say').append(s);}$('say').style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>$('say').style.opacity=0,1500);}
+function step(h){
+  t+=h;cam+=(camTo-cam)*Math.min(1,h*4);spin=Math.max(0,spin-h*(6+spin*7));shake*=Math.pow(.002,h);
+  if(keys.up)wind_(ang+h*(keys.fine?.6:3.4));if(keys.down)wind_(ang-h*(keys.fine?.6:3.4));
+  if(arrow){
+    for(let i=0;i<5;i++){
+      const a=arrow,k=h*1.5/5,ox=a.x,oy=a.y;a.vx+=wind*k;a.vy-=G*k;a.x+=a.vx*k;a.y+=a.vy*k;
+      if(ox<end.d&&a.x>=end.d){const f=(end.d-ox)/(a.x-ox),y=oy+(a.y-oy)*f,o=Math.abs(y-ty())/R;if(o<=1){a.x=end.d;a.y=y;let pts=2;for(const r of RINGS)if(o<=r[0])pts=r[2];land(pts,pts===10?'':(y>ty()?'a little high':'a little low'),true);break;}a.over=y>ty();}
+      if(a.y<=0){a.y=0;const m=Math.round(Math.abs(a.x-end.d));land(0,a.x<end.d-.5?(m<1?'just':m+' m')+' too short':'over the top',false);break;}
+      if(a.x>end.d+60||a.x<-20){land(0,'over the top',false);break;}
+    }
+    if(arrow&&(trail.length<1||arrow.x-trail[trail.length-1][0]>.7))trail.push([arrow.x,arrow.y]);
+  }
+  if(st==='pause'&&(wait-=h)<=0){if(shots.length>=N)finish();else{if(left3<=0)newEnd();st='aim';$('arrow').textContent=shots.length+1+'/'+N;}}
+}
+
+// ── drawing ──
+let W=0,H=0,D=1;function size(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;}addEventListener('resize',size);size();
+const small=()=>H<520||W<620,dr=()=>Math.max(58,Math.min(small()?72:104,W*.14)),low=()=>W<720?74:34,dial=()=>({x:W/2,y:H-dr()-low(),r:dr()});
+const ground=()=>H-Math.max(dr()*2+low()+62,small()?0:H*.36);
+const left=()=>Math.max(56,W*.09),sc=()=>Math.min((W-left()-Math.max(60,W*.11))/Math.max(20,cam),(ground()-70)/15);
+const X=m=>left()+m*sc(),Y=m=>ground()-m*sc();
+function hills(y,a,l,ph,col){x.fillStyle=col;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W+12;i+=12)x.lineTo(i,y-Math.sin(i/l+ph)*a-Math.sin(i/l*2.3+ph*2)*a*.35);x.lineTo(W,H);x.fill();}
+function face(cx,cy,rx,ry){for(const r of RINGS){x.fillStyle=r[1];x.beginPath();x.ellipse(cx,cy,rx*r[0],ry*r[0],0,0,TAU);x.fill();}x.strokeStyle='rgba(27,23,64,.5)';x.lineWidth=1;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,TAU);x.stroke();}
+function shaft(px,py,r,len,col=C.arrow){x.save();x.translate(px,py);x.rotate(-r);x.strokeStyle=col;x.lineWidth=Math.max(1.6,len/16);x.lineCap='round';x.beginPath();x.moveTo(-len,0);x.lineTo(0,0);x.stroke();x.fillStyle='#ff6b4a';x.beginPath();x.moveTo(-len,0);x.lineTo(-len*.82,-len*.09);x.lineTo(-len*.74,0);x.lineTo(-len*.82,len*.09);x.fill();x.fillStyle='#d9b46a';x.beginPath();x.moveTo(3,0);x.lineTo(-4,-3);x.lineTo(-4,3);x.fill();x.restore();}
+const as=()=>Math.max(sc()*3.4,small()?52:78)/1.8,SH=[-.12,1.38];
+// The archer is drawn larger than life, so his bow is higher than the point the flight is calculated from. The picture of the flight starts at the
+// tip of the arrow on the bow and joins the calculated path on the way: exact at the target and on the ground.
+function fly(px,py,p){const s=as(),l=1.24-.45*p,k=end?Math.pow(1-Math.max(0,Math.min(1,px/end.d)),2)*Math.min(1,Math.max(0,py)/Y0):0;
+  return[X(px)+k*(SH[0]+l*Math.cos(ANG))*s,Y(py)-k*((SH[1]+l*Math.sin(ANG))*s-Y0*sc())];}
+function archer(){
+  const s=as(),gx=X(0),gy=ground(),pull=ang/MAXA;x.save();x.translate(gx,gy);x.lineCap='round';x.lineJoin='round';
+  const L=(w,c,...p)=>{x.strokeStyle=c;x.lineWidth=w*s;x.beginPath();p.forEach((a,i)=>i?x.lineTo(a[0]*s,-a[1]*s):x.moveTo(a[0]*s,-a[1]*s));x.stroke();};
+  const sh=SH,ca=Math.cos(ANG),sa=Math.sin(ANG),bow=[sh[0]+.62*ca,sh[1]+.62*sa],nock=[bow[0]-(.2+.45*pull)*ca,bow[1]-(.2+.45*pull)*sa];
+  L(.16,C.legs,[-.34,0],[-.16,.8],[.12,0]);L(.3,'#5b45e8',[-.15,.85],[-.13,1.3]);L(.11,'#e9c9a4',sh,[bow[0],bow[1]]);L(.11,'#7d6bf5',sh,[nock[0]-.12,nock[1]-.16],nock);
+  x.fillStyle='#e9c9a4';x.beginPath();x.arc(-.1*s,-1.66*s,.15*s,0,TAU);x.fill();x.fillStyle='#ff6b4a';x.beginPath();x.moveTo(-.28*s,-1.68*s);x.quadraticCurveTo(-.1*s,-2.02*s,.12*s,-1.7*s);x.fill();
+  const bend=.16+.1*pull,tip=k=>[bow[0]-bend*ca-k*.62*sa,bow[1]-bend*sa+k*.62*ca],a=tip(1),b=tip(-1);
+  x.strokeStyle=C.bow;x.lineWidth=.075*s;x.beginPath();x.moveTo(a[0]*s,-a[1]*s);x.quadraticCurveTo((bow[0]+bend*ca)*s,-(bow[1]+bend*sa)*s,b[0]*s,-b[1]*s);x.stroke();L(.025,C.string,a,nock,b);
+  if(ready()||st==='menu'){const e=[nock[0]+.82*ca,nock[1]+.82*sa];shaft(e[0]*s,-e[1]*s,ANG,.82*s);}x.restore();
+}
+function draw(){
+  x.setTransform(D,0,0,D,0,0);const g=x.createLinearGradient(0,0,0,ground());C.sky.forEach((c,i)=>g.addColorStop([0,.55,1][i],c));x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle=C.sun;x.beginPath();x.arc(W*.7,ground()-H*.1,Math.min(W,H)*.075,0,TAU);x.fill();
+  hills(ground()-H*.06,H*.035,190,1,C.hill1);hills(ground()-H*.018,H*.022,120,3.4,C.hill2);
+  if(shake>.3)x.translate(rnd(-shake,shake),rnd(-shake,shake));
+  x.fillStyle=C.land;x.fillRect(-20,ground(),W+40,H);x.fillStyle=C.edge;x.fillRect(-20,ground(),W+40,5);
+  if(end){
+    x.fillStyle=C.mark;x.font='13px Segoe UI,sans-serif';x.textAlign='center';for(let m=10;m<cam+6;m+=10){x.fillRect(X(m),ground()+5,1.5,8);x.fillText(m,X(m),ground()+27);}
+    // the last flight, so that you can correct it
+    x.fillStyle=C.dots;for(let i=0;i<trail.length;i+=2){x.beginPath();x.arc(...fly(trail[i][0],trail[i][1],trail.p),2,0,TAU);x.fill();}
+    const cx=X(end.d),cy=Y(ty()),r=R*sc();x.strokeStyle='#8a6a3a';x.lineWidth=Math.max(3,sc()*.2);
+    if(end.air){x.strokeStyle='#d9b46a';x.lineWidth=1.3;const by=cy-r*2.5;x.beginPath();x.moveTo(cx+r*.1,cy-r);x.lineTo(cx+r*.1,by+r*.8);x.stroke();x.fillStyle='#1c9c9a';x.beginPath();x.ellipse(cx+r*.1,by,r*.75,r*.88,0,0,TAU);x.fill();x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.ellipse(cx-r*.15,by-r*.3,r*.16,r*.28,.5,0,TAU);x.fill();}
+    else{x.beginPath();x.moveTo(cx+r*.1,cy);x.lineTo(cx-r*.35,ground());x.moveTo(cx+r*.1,cy);x.lineTo(cx+r*.6,ground());x.stroke();}
+    x.fillStyle='#8a6a3a';x.beginPath();x.ellipse(cx+r*.12,cy,r*.4,r*1.03,0,0,TAU);x.fill();face(cx,cy,r*.4,r);
+    const al=Math.max(sc()*1.2,22);for(const o of old)shaft(X(o.x),o.on?Y(ty()+o.dy):Y(o.y)+3,o.r,al*.8);if(arrow){const m=fly(arrow.x,arrow.y,arrow.p),n=fly(arrow.x+arrow.vx*.02,arrow.y+arrow.vy*.02,arrow.p);shaft(...m,Math.atan2(m[1]-n[1],n[0]-m[0]),al);}
+  }
+  archer();x.setTransform(D,0,0,D,0,0);
+  if(end&&st!=='menu'){card();flag();wheel();}
+}
+function card(){                                     // the target seen from the front, with the arrows of this round
+  const r=small()?34:52,cx=W-r-20,cy=(parseInt($('hud').style.top)||18)+r+4;face(cx,cy,r,r);
+  for(const s of shots.slice(old.length?-old.length:shots.length))if(s.off!==null){const k=s.off/R,m=Math.sqrt(Math.max(0,1-k*k));x.fillStyle='#0b091b';x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.arc(cx+s.side*m*r*Math.min(1,Math.abs(k)+.15),cy-k*r,3.6,0,TAU);x.fill();x.stroke();}
+}
+function flag(){
+  const px=W/2+(small()?dr()+34:dr()+60),py=dial().y-(small()?dr()*.2:-dr()*.45),k=Math.round(Math.abs(wind)*12);x.fillStyle=C.ink;x.textAlign='left';x.font='600 15px Segoe UI,sans-serif';x.fillText(k?'Wind '+k+' km/h':'No wind',px,py);
+  if(!k)return;const l=16+k*1.6,dir=wind>0?1:-1,x0=px+(dir>0?0:l);x.strokeStyle=C.wind;x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(x0,py+16);x.lineTo(x0+dir*l,py+16);x.lineTo(x0+dir*(l-8),py+9);x.moveTo(x0+dir*l,py+16);x.lineTo(x0+dir*(l-8),py+23);x.stroke();
+}
+function wheel(){
+  const {x:cx,y:cy,r}=dial(),a=ang||spin,p=a/MAXA,A0=Math.PI*.75,A1=Math.PI*1.5,ro=r+13;
+  x.lineCap='round';x.lineWidth=9;x.strokeStyle=C.ring;x.beginPath();x.arc(cx,cy,ro,A0,A0+A1);x.stroke();
+  if(p>.002){x.strokeStyle=p>.8?'#ff6b4a':p>.45?C.bow:C.low;x.beginPath();x.arc(cx,cy,ro,A0,A0+A1*p);x.stroke();}
+  old.forEach((o,i)=>{const b=A0+A1*o.p,n=i===old.length-1;x.strokeStyle=n?C.last:C.soft;x.lineWidth=n?3.5:2;x.beginPath();x.moveTo(cx+Math.cos(b)*(ro-7),cy+Math.sin(b)*(ro-7));x.lineTo(cx+Math.cos(b)*(ro+9),cy+Math.sin(b)*(ro+9));x.stroke();if(n){x.fillStyle=C.last;x.font='600 13px Segoe UI,sans-serif';x.textAlign='center';x.fillText((o.p*100).toFixed(0),cx+Math.cos(b)*(ro+22),cy+Math.sin(b)*(ro+22)+4);}});
+  const g=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);g.addColorStop(0,'#fbf0d9');g.addColorStop(.5,'#d9b46a');g.addColorStop(1,'#96713a');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill();
+  x.save();x.translate(cx,cy);x.rotate(a);x.strokeStyle='rgba(60,40,10,.55)';x.lineWidth=2;for(let i=0;i<24;i++){x.rotate(TAU/24);x.beginPath();x.moveTo(0,-r+3);x.lineTo(0,-r+(i%6===5?13:8));x.stroke();}
+  x.fillStyle='#221d4a';x.beginPath();x.arc(0,0,r*.66,0,TAU);x.fill();const kx=0,ky=-r*.8,kr=r*.15;x.fillStyle='#ff6b4a';x.beginPath();x.arc(kx,ky,kr,0,TAU);x.fill();x.fillStyle='rgba(255,255,255,.45)';x.beginPath();x.arc(kx-kr*.3,ky-kr*.3,kr*.35,0,TAU);x.fill();x.restore();
+  x.fillStyle='#fbf0d9';x.textAlign='center';x.font='700 '+r*.42+'px Segoe UI,sans-serif';x.fillText((p*100).toFixed(ang?1:0),cx,cy+r*.1);x.font=r*.145+'px Segoe UI,sans-serif';x.fillStyle='#cfc4ff';x.fillText(ang?'let go to shoot':ready()?'wind me':'',cx,cy+r*.36);
+}
+
+// ── input: drag round the dial, or the keys, or the mouse wheel ──
+const keys={up:false,down:false,fine:false};
+const at=e=>{const d=dial();return Math.atan2(e.clientY-d.y,e.clientX-d.x);};
+cv.addEventListener('pointerdown',e=>{const d=dial(),l=Math.hypot(e.clientX-d.x,e.clientY-d.y);if(e.button||!ready()||l>d.r+24||l<8)return;held={a:at(e),id:e.pointerId};spin=0;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!held){const d=dial();cv.style.cursor=ready()&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<d.r+16?'grab':'default';return;}cv.style.cursor='grabbing';const b=at(e);let k=b-held.a;if(k>Math.PI)k-=TAU;if(k<-Math.PI)k+=TAU;held.a=b;wind_(ang+k);});
+cv.addEventListener('pointerup',()=>{if(held){held=null;shoot();}});cv.addEventListener('pointercancel',()=>{held=null;ang=0;});
+cv.addEventListener('contextmenu',e=>{e.preventDefault();held=null;ang=0;});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(ready()){spin=0;wind_(ang-Math.sign(e.deltaY)*(e.shiftKey?.03:.14));}},{passive:false});
+addEventListener('keydown',e=>{if(st==='menu'||st==='over')return;keys.fine=e.shiftKey;const k=e.key;if(k==='ArrowRight'||k==='ArrowUp'){if(ready()){keys.up=true;spin=0;}}else if(k==='ArrowLeft'||k==='ArrowDown')keys.down=true;else if((k===' '||k==='Enter')&&e.target.tagName!=='BUTTON'){keys.up=keys.down=false;shoot();}else if(k==='Escape'){held=null;ang=0;}else return;e.preventDefault();});
+addEventListener('keyup',e=>{keys.fine=e.shiftKey;if(e.key==='ArrowRight'||e.key==='ArrowUp')keys.up=false;if(e.key==='ArrowLeft'||e.key==='ArrowDown')keys.down=false;});
+addEventListener('blur',()=>{keys.up=keys.down=false;if(held){held=null;ang=0;}});
+
+// ── start, result, records ──
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e;};
+function records(){
+  const ks=Object.keys(store.best).map(Number).sort((a,b)=>a-b);if(!ks.length)return'';
+  const tb=el('table',{},el('tr',{},el('th',{textContent:'Arrows'}),el('th',{textContent:'Record'}),el('th',{textContent:'Per arrow'})));
+  ks.slice(0,8).forEach(k=>tb.append(el('tr',{},el('td',{textContent:k}),el('td',{textContent:store.best[k]+' of '+k*10}),el('td',{textContent:(store.best[k]/k).toFixed(1)}))));return tb;
+}
+function menu(res){
+  st=res?'over':'menu';const b=$('box');b.replaceChildren();
+  if(res)b.append(el('h1',{textContent:res.per>=8?'Superb shooting':res.per>=5?'Good shooting':'Game over'}),el('div',{id:'big'},String(res.sum),el('small',{textContent:' of '+N*10})),el('div',{id:'rec',textContent:res.rec?(res.prev===undefined?'Your first record for '+N+(N===1?' arrow':' arrows'):'New record! Before: '+res.prev):'Record: '+store.best[N]}));
+  else b.append(el('h1',{textContent:'Archery'}),el('p',{textContent:'Turn the brass dial. The more you wind it, the farther the arrow flies. Let go to shoot. You have three arrows for each target, but a bullseye moves it at once. The wind changes too.'}));
+  const row=el('div',{className:'row'}),inp=el('input',{type:'number',min:1,max:60,value:N});inp.setAttribute('aria-label','Number of arrows');const bs=[3,6,9,18].map(n=>el('button',{textContent:n,onclick:()=>{N=n;inp.value=n;mark();}})),mark=()=>bs.forEach(z=>z.setAttribute('aria-pressed',String(+z.textContent===N)));
+  inp.oninput=()=>{const v=Math.round(+inp.value);if(v>=1&&v<=60){N=v;mark();}};inp.onblur=()=>{inp.value=N;};mark();row.append(...bs,inp);
+  b.append(el('div',{textContent:'How many arrows?',style:'font-weight:600;margin-bottom:8px'}),row,el('button',{id:'go',textContent:res?'Play again':'Start',onclick:begin}));const r=records();if(r)b.append(r);
+  b.append(el('p',{textContent:'Keys: hold the right arrow to wind, Shift for fine steps, Space to shoot, Esc to let go without shooting.',style:'margin:16px 0 0;font-size:13px'}));
+  $('panel').style.display='flex';$('quit').style.display='none';$('hud').style.visibility='hidden';$('go').focus();
+}
+function begin(){shots=[];arrow=null;ang=spin=0;end=null;held=null;newEnd();st='aim';$('panel').style.display='none';$('quit').style.display='';$('hud').style.visibility='visible';$('score').textContent='0';$('arrow').textContent='1/'+N;$('best').textContent=store.best[N]??'-';store.n=N;cv.focus();}
+function finish(){
+  const sum=total(),prev=store.best[N],rec=sum>0&&(prev===undefined||sum>prev);if(rec)store.best[N]=sum;store.games++;store.last.push({n:N,s:sum,t:Date.now()});store.last=store.last.slice(-50);save();
+  if(rec)[523,659,784].forEach((f,i)=>setTimeout(()=>snd(f,.35,'sine',.12),i*130));menu({sum,rec,prev,per:sum/N});
+}
+const save=()=>send('write_data_file',{filename:'archery.json',data:store});
+$('look').onclick=()=>{store.theme=C===LOOKS.dark?'light':'dark';look();save();$('look').blur();};
+$('quit').onclick=()=>{arrow=null;menu();};$('snd').onclick=()=>{store.mute=!store.mute;lab();save();$('snd').blur();};const lab=()=>$('snd').textContent='Sound: '+(store.mute?'off':'on');
+
+let prev=0,acc=0;function loop(n){acc+=Math.min(.1,(n-prev)/1000||0);prev=n;while(acc>=1/120){step(1/120);acc-=1/120;}draw();requestAnimationFrame(loop);}
+window.__archery={newEnd,shots:n=>{shots=Array(n).fill({pts:0,off:null});},state:()=>({st,ang,N,shots,end,wind,arrow:!!arrow,store}),solve,ty,MAXA,fly,as,at0:()=>[X(0),ground()]};
+newEnd();net();look();
+Promise.all([send('read_data_file',{filename:'archery.json'}),send('read_data_file',{filename:'settings.json'})]).then(([d,s])=>{
+  const w=(s&&s.theme)||'light';mine=w==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):w==='dark'?'dark':'light';if(d&&LOOKS[d.theme])store.theme=d.theme;look();
+  if(d&&typeof d==='object'){if(d.best&&typeof d.best==='object')store.best=d.best;if(Array.isArray(d.last))store.last=d.last;store.mute=!!d.mute;store.games=d.games||0;if(d.n>=1&&d.n<=60)N=d.n;}lab();menu();requestAnimationFrame(loop);});
+})();
+</script></body></html>
